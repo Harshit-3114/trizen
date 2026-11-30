@@ -1,4 +1,4 @@
-﻿# Trizen Challenge Frontend
+# Trizen Challenge Frontend
 
 This is the frontend for the Trizen Challenge photo-sharing platform built with React and TypeScript.
 

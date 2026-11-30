@@ -1,4 +1,4 @@
-﻿"""Gallery endpoints.
+"""Gallery endpoints.
 
 Team flow (authenticated, /api/v1/events/{id}/galleries...):
   admin creates gallery with PIN + photo selection, publishes, shares link.

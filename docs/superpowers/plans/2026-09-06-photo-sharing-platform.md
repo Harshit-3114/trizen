@@ -1,4 +1,4 @@
-﻿# Photo Sharing Platform Implementation Plan
+# Photo Sharing Platform Implementation Plan
 
 ## Task 1: Project Setup and Backend Scaffolding
 - [x] Completed

@@ -1,4 +1,4 @@
-﻿"""Object/file storage abstraction.
+"""Object/file storage abstraction.
 
 Default backend is local disk (``UPLOAD_DIR``), which satisfies the SRD rule
 "do not store image files in the database" for local dev and small deploys.

@@ -23,8 +23,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      # The paths are relative to backend/, which is this job's working
+      # directory - `backend/requirements.txt` here would resolve to
+      # backend/backend/requirements.txt and fail.
       - name: Install dependencies
-        run: pip install -r backend/requirements.txt
+        run: pip install -r requirements.txt
 
       # The suite runs against a throwaway SQLite database - it sets
       # DATABASE_URL, SECRET_KEY and APP_ENV itself before importing the
@@ -54,12 +57,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      # api/requirements.txt is relative to api/, this job's working
+      # directory.
       - name: Install dependencies
-        run: pip install -r api/requirements.txt
+        run: pip install -r requirements.txt
 
       # api/index.py is what Vercel actually runs. It only has to put
       # backend/ on the path and re-export the app, so importing it is
-      # enough to prove the wiring still holds.
+      # enough to prove the wiring still holds. This job catches the
+      # class of breakage where the backend grows a new top-level
+      # dependency that the serverless requirements set does not carry.
       - name: Import the serverless entrypoint
         run: python -c "import index; assert index.app is not None; print('serverless entrypoint OK')"
 
@@ -77,6 +84,8 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+          # cache-dependency-path is relative to the repository root, not
+          # to the working directory.
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
@@ -84,6 +93,11 @@ jobs:
 
       # The build is the type-check as well: react-scripts 5 runs tsc
       # over the project before it bundles, so a type error fails here.
+      #
+      # CI=true is set by GitHub Actions, which makes react-scripts treat
+      # ESLint warnings as errors. That is the stricter behaviour and it
+      # is what this job is for - a warning that a developer never sees
+      # locally is still a warning.
       - name: Build
         run: npm run build
 

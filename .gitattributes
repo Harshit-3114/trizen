@@ -1,0 +1,38 @@
+# Normalize line endings. The project is developed on Windows and
+# deployed on Linux, so without this the same file has different bytes
+# in every clone.
+* text=auto eol=lf
+
+# Binary assets are not text and must not be touched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.mp4 binary
+*.webm binary
+*.pdf binary
+
+# A UTF-8 BOM is not valid at the start of a source file, and several
+# tools reject it - ESLint's `unicode-bom` rule treats it as an error,
+# which means `react-scripts build` fails under CI (where CI=true makes
+# warnings fatal) while passing locally. Keep the BOM out.
+*.py text working-tree-encoding=UTF-8
+*.ts text working-tree-encoding=UTF-8
+*.tsx text working-tree-encoding=UTF-8
+*.js text working-tree-encoding=UTF-8
+*.jsx text working-tree-encoding=UTF-8
+*.mjs text working-tree-encoding=UTF-8
+*.json text working-tree-encoding=UTF-8
+*.md text working-tree-encoding=UTF-8
+*.txt text working-tree-encoding=UTF-8
+*.yml text working-tree-encoding=UTF-8
+*.yaml text working-tree-encoding=UTF-8
+*.html text working-tree-encoding=UTF-8
+*.css text working-tree-encoding=UTF-8
+*.svg text working-tree-encoding=UTF-8

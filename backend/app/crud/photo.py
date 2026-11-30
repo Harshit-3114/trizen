@@ -1,4 +1,4 @@
-﻿from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session
 
 from app.models.photo import Photo
 from app.schemas.photo import PhotoCreate
