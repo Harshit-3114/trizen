@@ -1,5 +1,8 @@
 ﻿# Trizen Photo Sharing Platform
 
+[![CI](https://github.com/Harshit-3114/trizen/actions/workflows/ci.yml/badge.svg)](https://github.com/Harshit-3114/trizen/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Full-stack photo-sharing app for photography/event teams: team uploads event
 photos, the admin curates and publishes a **PIN-protected customer gallery**
 accessible via a shareable link — no customer account needed.
@@ -118,6 +121,22 @@ python -m pytest tests/test_api.py -v
 Covers: auth + RBAC (incl. privilege-escalation block), event isolation +
 membership, photo upload validation + select/delete access control, gallery
 publish/unpublish + PIN verify (correct/wrong/unpublished).
+
+### Continuous integration
+
+CI runs three jobs on every push and pull request:
+
+| Job | What it proves |
+|---|---|
+| Backend tests | The pytest suite passes against a throwaway SQLite database |
+| Serverless entrypoint | `api/index.py` — the file Vercel actually runs — still imports and re-exports the app |
+| Frontend build | The CRA production build succeeds, which also type-checks the TypeScript |
+
+The backend suite sets `DATABASE_URL`, `SECRET_KEY` and `APP_ENV` itself
+before importing the app, so CI needs no secrets. There are no frontend test
+files yet; the frontend job runs `npm test --passWithNoTests`, which is
+honest about that — the runner is wired up and will start reporting as soon
+as a test exists, but it does not pretend to have tested anything today.
 
 ## Environment variables
 

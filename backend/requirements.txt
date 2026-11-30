@@ -7,7 +7,10 @@ pydantic-settings==2.5.0
 email-validator==2.3.0
 python-jose[cryptography]==3.5.0
 passlib[bcrypt]==1.7.4
-bcrypt==4.0.1
+# bcrypt 4.0.1 predates Python 3.11 and has no wheels for it - only a
+# source distribution, which needs a Rust toolchain to build. The pin is
+# raised to the 4.1+ series, which ships cp311/cp312 wheels.
+bcrypt>=4.1,<5.0
 python-multipart==0.0.12
 boto3==1.43.14
 httpx==0.27.2

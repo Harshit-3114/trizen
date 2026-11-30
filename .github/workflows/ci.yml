@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      # The suite runs against a throwaway SQLite database - it sets
+      # DATABASE_URL, SECRET_KEY and APP_ENV itself before importing the
+      # app, so no secrets are needed here. What it covers is the part
+      # that matters most: that a member cannot see an event they were
+      # not added to, that self-registering as an admin does not make you
+      # one, and that an unpublished gallery is invisible and its photos
+      # are unreachable without the PIN.
+      #
+      # `python -m pytest` rather than `pytest`: the app package lives in
+      # backend/, so the working directory has to be on sys.path.
+      # backend/pytest.ini also sets `pythonpath = .` for the same reason.
+      - name: Run the test suite
+        run: python -m pytest tests/ -q
+
+  serverless:
+    name: Serverless entrypoint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r api/requirements.txt
+
+      # api/index.py is what Vercel actually runs. It only has to put
+      # backend/ on the path and re-export the app, so importing it is
+      # enough to prove the wiring still holds.
+      - name: Import the serverless entrypoint
+        run: python -c "import index; assert index.app is not None; print('serverless entrypoint OK')"
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The build is the type-check as well: react-scripts 5 runs tsc
+      # over the project before it bundles, so a type error fails here.
+      - name: Build
+        run: npm run build
+
+      # There are no frontend test files yet. --passWithNoTests keeps
+      # this honest: the runner is wired up, and it will start running
+      # the moment a test is added, but it does not pretend to have
+      # tested anything today.
+      - name: Test
+        run: npm test -- --watchAll=false --passWithNoTests
